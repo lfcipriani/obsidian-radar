@@ -4,10 +4,10 @@
 
 Visualize your notes and ideas on a radar. Group them by topic, prioritize by proximity to the center, and keep focus when juggling multiple areas at once. Do not lose sight of items that might be hiding good opportunities.
 
-> **New in 1.1.0**
-> - You can dynamically color your blips by using Tags or Properties
-> - The radar visual configurations are stored in the radar file
-> - The skill is updated, you can update with `npx skills add lfcipriani/obsidian-radar`
+> **New in 1.1.1**
+> - bugfix: category labels mix between multiple radar files opened
+> - bugfix: customize dialog, forced scroll when clicking on category or priority level settings
+> - bugfix: keep blips following categories and priorities on repeated reorders
 
 ![Sample: Project Focus](docs/radar-sample-project-focus.png)
 
