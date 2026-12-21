@@ -64,6 +64,14 @@ export class CustomizeRadarModal extends Modal {
 	}
 
 	private refresh(): void {
+		// Emptying the content collapses its height, which clamps the scroll
+		// position. Remember it on every scrollable element up to the modal.
+		const scrolled: [HTMLElement, number][] = [];
+		for (let el: HTMLElement | null = this.contentEl; el; el = el.parentElement) {
+			if (el.scrollTop > 0) scrolled.push([el, el.scrollTop]);
+			if (el === this.modalEl) break;
+		}
+
 		// Keep the h2, re-render the rest
 		const h2 = this.contentEl.querySelector("h2");
 		this.contentEl.empty();
@@ -72,6 +80,8 @@ export class CustomizeRadarModal extends Modal {
 		this.renderBlipSection(this.contentEl);
 		this.renderCategoriesSection(this.contentEl);
 		this.renderPrioritiesSection(this.contentEl);
+
+		for (const [el, top] of scrolled) el.scrollTop = top;
 	}
 
 	private renderPrioritiesSection(container: HTMLElement): void {
