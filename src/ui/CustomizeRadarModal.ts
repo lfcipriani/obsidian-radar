@@ -114,7 +114,7 @@ export class CustomizeRadarModal extends Modal {
 							if (trimmedValue !== value) {
 								text.setValue(trimmedValue);
 							}
-							this.options.onPrioritiesChanged([...this.priorities]);
+							this.emitPriorities();
 						})
 				)
 				.addExtraButton((btn) => {
@@ -124,7 +124,7 @@ export class CustomizeRadarModal extends Modal {
 						.setTooltip("Clear priority color")
 						.onClick(() => {
 							delete priority.color;
-							this.options.onPrioritiesChanged([...this.priorities]);
+							this.emitPriorities();
 							this.refresh();
 						});
 				})
@@ -136,7 +136,7 @@ export class CustomizeRadarModal extends Modal {
 						.onClick(() => {
 							this.priorities = this.priorities.filter((p) => p.id !== priority.id);
 							this.redistributePriorityRadii();
-							this.options.onPrioritiesChanged([...this.priorities]);
+							this.emitPriorities();
 							this.refresh();
 						})
 				);
@@ -147,7 +147,7 @@ export class CustomizeRadarModal extends Modal {
 				priority.color,
 				(color) => {
 					priority.color = color;
-					this.options.onPrioritiesChanged([...this.priorities]);
+					this.emitPriorities();
 				},
 				() => this.refresh()
 			);
@@ -162,7 +162,7 @@ export class CustomizeRadarModal extends Modal {
 			const moved = this.priorities.splice(from, 1)[0]!;
 			this.priorities.splice(from < to ? to - 1 : to, 0, moved);
 			this.redistributePriorityRadii();
-			this.options.onPrioritiesChanged([...this.priorities]);
+			this.emitPriorities();
 			this.refresh();
 		});
 
@@ -173,7 +173,7 @@ export class CustomizeRadarModal extends Modal {
 				.onClick(() => {
 					this.priorities.push({ id: generateId(), name: "New level", maxRadius: 1 });
 					this.redistributePriorityRadii();
-					this.options.onPrioritiesChanged([...this.priorities]);
+					this.emitPriorities();
 					this.refresh();
 				})
 		);
@@ -209,7 +209,7 @@ export class CustomizeRadarModal extends Modal {
 							if (trimmedValue !== value) {
 								text.setValue(trimmedValue);
 							}
-							this.options.onCategoriesChanged([...this.categories]);
+							this.emitCategories();
 						})
 				)
 				.addExtraButton((btn) => {
@@ -219,7 +219,7 @@ export class CustomizeRadarModal extends Modal {
 						.setTooltip("Clear category color")
 						.onClick(() => {
 							delete category.color;
-							this.options.onCategoriesChanged([...this.categories]);
+							this.emitCategories();
 							this.refresh();
 						});
 				})
@@ -231,7 +231,7 @@ export class CustomizeRadarModal extends Modal {
 						.onClick(() => {
 							this.categories = this.categories.filter((c) => c.id !== category.id);
 							this.redistributeCategoryAngles();
-							this.options.onCategoriesChanged([...this.categories]);
+							this.emitCategories();
 							this.refresh();
 						})
 				);
@@ -243,7 +243,7 @@ export class CustomizeRadarModal extends Modal {
 				category.color,
 				(color) => {
 					category.color = color;
-					this.options.onCategoriesChanged([...this.categories]);
+					this.emitCategories();
 				},
 				() => this.refresh()
 			);
@@ -258,7 +258,7 @@ export class CustomizeRadarModal extends Modal {
 			const moved = this.categories.splice(from, 1)[0]!;
 			this.categories.splice(from < to ? to - 1 : to, 0, moved);
 			this.redistributeCategoryAngles();
-			this.options.onCategoriesChanged([...this.categories]);
+			this.emitCategories();
 			this.refresh();
 		});
 
@@ -269,7 +269,7 @@ export class CustomizeRadarModal extends Modal {
 				.onClick(() => {
 					this.categories.push({ id: generateId(), name: "", startAngle: 0 });
 					this.redistributeCategoryAngles();
-					this.options.onCategoriesChanged([...this.categories]);
+					this.emitCategories();
 					this.refresh();
 				})
 		);
@@ -423,6 +423,19 @@ export class CustomizeRadarModal extends Modal {
 				}
 			});
 		});
+	}
+
+	/**
+	 * Send fresh copies so the radar never holds the modal's working objects:
+	 * otherwise the next in-place edit here would also change the radar's
+	 * "old" layout, and blips would no longer follow their level/category.
+	 */
+	private emitPriorities(): void {
+		this.options.onPrioritiesChanged(this.priorities.map((p) => ({ ...p })));
+	}
+
+	private emitCategories(): void {
+		this.options.onCategoriesChanged(this.categories.map((c) => ({ ...c })));
 	}
 
 	private redistributePriorityRadii(): void {
