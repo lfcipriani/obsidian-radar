@@ -16,6 +16,7 @@ import {
 	setAttributes,
 } from "../utils/svgHelpers";
 import type { BlipLink } from "../utils/backlinks";
+import { generateId } from "../utils/idGenerator";
 import { RadarBacklinks, type BacklinkEndpoint } from "./RadarBacklinks";
 
 export class RadarRenderer {
@@ -36,6 +37,8 @@ export class RadarRenderer {
 	private blipsGroup: SVGGElement;
 	private backlinks: RadarBacklinks;
 	private radarData: RadarData;
+	/** Unique per instance: SVG ids are document-global, and every open radar shares the DOM */
+	private readonly idPrefix = `radar-${generateId()}`;
 
 	// Transform state
 	private currentPanX = 0;
@@ -292,7 +295,7 @@ export class RadarRenderer {
 		const midAngle = this.normalizeAngle(this.getMidAngle(category.startAngle, endAngle));
 		const shouldReverseForReadableText = midAngle > 0 && midAngle < 180;
 		const radius = maxRadius + RadarRenderer.categoryLabelRadiusOffset;
-		const pathId = `radar-category-label-path-${category.id}`;
+		const pathId = `${this.idPrefix}-category-label-path-${category.id}`;
 		const path = createSvgElement("path", {
 			id: pathId,
 			class: "radar-category-label-arc",
